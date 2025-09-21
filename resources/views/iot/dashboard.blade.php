@@ -18,43 +18,67 @@
     <!-- Sidebar -->
     <aside id="sidebar" class="sidebar">
         <div class="sidebar-header">
-            <h2>IoT Monitor</h2>
+            <div class="brand-logo">
+                <i class="fas fa-microchip logo-icon"></i>
+                <h2>IoT Monitor</h2>
+            </div>
+        </div>
+
+        <div class="sidebar-divider">
+            <span>MENU</span>
         </div>
 
         <nav>
             <ul class="nav-list">
                 <li class="nav-item">
                     <a href="#" class="nav-link active">
-                        <i class="fas fa-tachometer-alt nav-icon"></i>
+                        <div class="nav-icon-wrapper">
+                            <i class="fas fa-tachometer-alt nav-icon"></i>
+                        </div>
                         <span>Dashboard</span>
+                        <span class="nav-indicator"></span>
                     </a>
                 </li>
-                <!-- <li class="nav-item">
-                    <a href="#" class="nav-link">
-                        <i class="fas fa-chart-line nav-icon"></i>
-                        <span>Analytics</span>
-                    </a>
-                </li> -->
-                <!-- <li class="nav-item">
-                    <a href="#" class="nav-link">
-                        <i class="fas fa-cog nav-icon"></i>
-                        <span>Settings</span>
-                    </a>
-                </li> -->
-                <!-- <li class="nav-item">
-                    <a href="#" class="nav-link">
-                        <i class="fas fa-question-circle nav-icon"></i>
-                        <span>Help</span>
-                    </a>
-                </li> -->
                 <li class="nav-item">
                     <a href="{{ url('/') }}" class="nav-link">
-                        <i class="fas fa-home nav-icon"></i>
+                        <div class="nav-icon-wrapper">
+                            <i class="fas fa-home nav-icon"></i>
+                        </div>
                         <span>Home</span>
+                        <span class="nav-indicator"></span>
                     </a>
                 </li>
             </ul>
         </nav>
+
+        <!-- <div class="sidebar-divider">
+            <span>OPTIONS</span>
+        </div> -->
+
+        <nav>
+            <!-- <ul class="nav-list">
+                <li class="nav-item">
+                    <a href="#" class="nav-link" id="theme-toggle-link">
+                        <div class="nav-icon-wrapper">
+                            <i class="fas fa-adjust nav-icon"></i>
+                        </div>
+                        <span>Toggle Theme</span>
+                    </a>
+                </li> -->
+                <!-- <li class="nav-item">
+                    <a href="#" class="nav-link" id="refresh-data-link">
+                        <div class="nav-icon-wrapper">
+                            <i class="fas fa-sync-alt nav-icon"></i>
+                        </div>
+                        <span>Refresh Data</span>
+                    </a>
+                </li> -->
+            </ul>
+        </nav>
+
+        <div class="sidebar-footer">
+            <p>© 2025 Gemnet IoT</p>
+        </div>
     </aside>
 
     <!-- Main Content -->
@@ -62,7 +86,9 @@
         <!-- Header -->
         <header class="header">
             <div class="header-left">
-                <button id="sidebar-toggle" class="btn btn-outline">&laquo;</button>
+                <button id="sidebar-toggle" class="sidebar-toggle-btn">
+                    <i class="fas fa-bars"></i>
+                </button>
                 <h1>Dashboard</h1>
             </div>
             <div class="header-right">

@@ -1,13 +1,13 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\IoTDashboardController;
 
-// IoT Welcome Page (replacing default Laravel welcome)
-Route::get('/', function () {
-    return view('iot.welcome');
-});
+// IoT Dashboard Routes
+Route::get('/', [IoTDashboardController::class, 'welcome'])->name('welcome');
+Route::get('/dashboard', [IoTDashboardController::class, 'index'])->name('dashboard');
 
-// IoT Dashboard
-Route::get('/dashboard', function () {
-    return view('iot.dashboard');
-})->name('dashboard');
+// API Routes for IoT Dashboard
+Route::get('/api/data', [IoTDashboardController::class, 'fetchData'])->name('api.data');
+Route::get('/api/latest', [IoTDashboardController::class, 'latestReadings'])->name('api.latest');
+Route::get('/api/export-csv', [IoTDashboardController::class, 'exportCsv'])->name('api.export-csv');

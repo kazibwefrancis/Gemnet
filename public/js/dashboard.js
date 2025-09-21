@@ -91,12 +91,13 @@ function initDashboard() {
   // Start auto-refresh timer
   startAutoRefresh();
 }/**
- * Fetch latest data from ThingSpeak API
+ * Fetch latest data from our Laravel API (which connects to ThingSpeak)
  */
 function fetchLatestData() {
   showLoading(true);
 
-  const url = `${CONFIG.thingspeak.apiUrl}/channels/${CONFIG.thingspeak.channelId}/feeds/last.json?api_key=${CONFIG.thingspeak.apiKey}`;
+  // Use our Laravel API endpoint instead of calling ThingSpeak directly
+  const url = `/api/latest`;
 
   fetch(url)
     .then(response => {
@@ -117,7 +118,7 @@ function fetchLatestData() {
 }
 
 /**
- * Fetch historical data from ThingSpeak API
+ * Fetch historical data from our Laravel API
  * @param {string} startDate - Start date for historical data
  * @param {string} endDate - End date for historical data
  */
@@ -131,12 +132,12 @@ function fetchHistoricalData(startDate, endDate) {
   const daysAgo = new Date(now);
   daysAgo.setDate(now.getDate() - CONFIG.thingspeak.days);
 
-  // Format dates for ThingSpeak API
+  // Format dates for API
   let formattedStartDate = startDate ? new Date(startDate).toISOString() : daysAgo.toISOString();
   let formattedEndDate = endDate ? new Date(endDate).toISOString() : now.toISOString();
 
-  // Build URL with date range to ensure we get enough historical data
-  let url = `${CONFIG.thingspeak.apiUrl}/channels/${CONFIG.thingspeak.channelId}/feeds.json?api_key=${CONFIG.thingspeak.apiKey}&results=${CONFIG.ui.maxHistoryItems}&start=${formattedStartDate}&end=${formattedEndDate}`;
+  // Build URL with parameters
+  let url = `/api/data?results=${CONFIG.ui.maxHistoryItems}&start=${formattedStartDate}&end=${formattedEndDate}`;
 
   fetch(url)
     .then(response => {
@@ -573,6 +574,8 @@ function initializeSidebar() {
   const sidebarToggle = document.getElementById('sidebar-toggle');
   const sidebar = document.getElementById('sidebar');
   const mainContent = document.getElementById('main-content');
+  const themeToggleLink = document.getElementById('theme-toggle-link');
+  const refreshDataLink = document.getElementById('refresh-data-link');
 
   if (!sidebarToggle || !sidebar || !mainContent) return;
 
@@ -586,17 +589,47 @@ function initializeSidebar() {
     saveUserPreferences();
   });
 
+  // Handle theme toggle from sidebar
+  if (themeToggleLink) {
+    themeToggleLink.addEventListener('click', (e) => {
+      e.preventDefault();
+      toggleTheme();
+    });
+  }
+
+  // Handle refresh data from sidebar
+  if (refreshDataLink) {
+    refreshDataLink.addEventListener('click', (e) => {
+      e.preventDefault();
+      fetchLatestData();
+      fetchHistoricalData();
+      showToast('Refreshing data...', 'info');
+    });
+  }
+
   // Handle responsive view
   function handleResponsive() {
     if (window.innerWidth < 992) {
       sidebar.classList.remove('sidebar-collapsed');
       sidebar.classList.add('sidebar-hidden');
       mainContent.classList.remove('main-content-expanded');
+      // On mobile, always set to collapsed state
+      STATE.sidebarCollapsed = true;
+      applySidebarState();
     } else {
       sidebar.classList.remove('sidebar-hidden');
       applySidebarState();
     }
   }
+
+  // Close sidebar when clicking anywhere in the main content (mobile only)
+  mainContent.addEventListener('click', () => {
+    if (window.innerWidth < 992 && !STATE.sidebarCollapsed) {
+      STATE.sidebarCollapsed = true;
+      applySidebarState();
+      saveUserPreferences();
+    }
+  });
 
   // Initial check and listen for window resize
   handleResponsive();
@@ -616,11 +649,13 @@ function applySidebarState() {
   if (STATE.sidebarCollapsed) {
     sidebar.classList.add('sidebar-collapsed');
     mainContent.classList.add('main-content-expanded');
-    sidebarToggle.innerHTML = '&raquo;';
+    sidebarToggle.innerHTML = '<i class="fas fa-bars"></i>';
+    sidebarToggle.setAttribute('title', 'Show Sidebar');
   } else {
     sidebar.classList.remove('sidebar-collapsed');
     mainContent.classList.remove('main-content-expanded');
-    sidebarToggle.innerHTML = '&laquo;';
+    sidebarToggle.innerHTML = '<i class="fas fa-times"></i>';
+    sidebarToggle.setAttribute('title', 'Hide Sidebar');
   }
 }
 
@@ -885,46 +920,59 @@ function showToast(message, type = 'success') {
 }
 
 /**
- * Export current filtered data to CSV
+ * Export current filtered data to CSV using the Laravel API endpoint
  */
 function exportToCSV() {
-  // Get filtered and sorted data
-  const data = sortHistoryData(filterHistoryData());
+  // Show loading indicator
+  showLoading(true);
 
-  if (data.length === 0) {
-    showToast('No data to export', 'warning');
-    return;
+  // Get current filter dates
+  const now = new Date();
+  const daysAgo = new Date(now);
+  daysAgo.setDate(now.getDate() - CONFIG.thingspeak.days);
+
+  // Build export URL with current filter parameters
+  let exportUrl = '/api/export-csv?results=' + CONFIG.ui.maxHistoryItems;
+
+  // Add date filters based on current filter
+  if (STATE.currentFilter !== 'all') {
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+
+    switch (STATE.currentFilter) {
+      case 'today':
+        exportUrl += `&start=${today.toISOString()}`;
+        break;
+      case 'yesterday':
+        const yesterday = new Date(today);
+        yesterday.setDate(today.getDate() - 1);
+        const yesterdayEnd = new Date(today);
+        exportUrl += `&start=${yesterday.toISOString()}&end=${today.toISOString()}`;
+        break;
+      case 'this-week':
+        const thisWeekStart = new Date(today);
+        thisWeekStart.setDate(today.getDate() - today.getDay());
+        exportUrl += `&start=${thisWeekStart.toISOString()}`;
+        break;
+      default:
+        // For 'all', use default date range
+        exportUrl += `&start=${daysAgo.toISOString()}`;
+    }
   }
 
-  // Create CSV content
-  const headers = ['Timestamp', 'Battery (V)', 'Temperature (°C)', 'Humidity (%)', 'Motion'];
-
-  let csvContent = headers.join(',') + '\n';
-
-  data.forEach(item => {
-    const row = [
-      formatDateTime(item.timestamp),
-      item.battery.toFixed(2),
-      item.temperature.toFixed(1),
-      item.humidity.toFixed(1),
-      item.motion
-    ];
-
-    csvContent += row.join(',') + '\n';
-  });
-
-  // Create download link
-  const encodedUri = encodeURI('data:text/csv;charset=utf-8,' + csvContent);
+  // Create a temporary hidden link and trigger download
   const link = document.createElement('a');
-  link.setAttribute('href', encodedUri);
-  link.setAttribute('download', `sensor-data-${formatExportDate(new Date())}.csv`);
+  link.href = exportUrl;
+  link.setAttribute('download', ''); // The server will set the filename
   document.body.appendChild(link);
 
-  // Trigger download and cleanup
+  // Trigger download
   link.click();
-  document.body.removeChild(link);
 
-  showToast('Data exported successfully', 'success');
+  // Clean up
+  document.body.removeChild(link);
+  showLoading(false);
+
+  showToast('Downloading data as CSV...', 'info');
 }
 
 /**
