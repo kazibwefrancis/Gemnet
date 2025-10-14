@@ -9,11 +9,18 @@ services:
     name: gemnet
     env: php
     region: singapore
-    buildCommand: composer install && php artisan migrate --force
-    startCommand: php artisan serve --host 0.0.0.0 --port $PORT
+    buildCommand: |
+      composer install --no-dev --optimize-autoloader &&
+      php artisan config:cache &&
+      php artisan route:cache &&
+      php artisan view:cache &&
+      php artisan migrate --force
+    startCommand: vendor/bin/heroku-php-apache2 public/
     envVars:
       - key: APP_NAME
         value: Gemnet
+      - key: APP_KEY
+        generateValue: true # This will generate a secure application key
       - key: APP_ENV
         value: production
       - key: APP_DEBUG
@@ -28,6 +35,46 @@ services:
       - key: DB_HOST
         fromDatabase:
           name: gemnet_db
+      - key: DB_PORT
+        fromDatabase:
+          name: gemnet_db
+          property: port
+      - key: DB_DATABASE
+        value: gemnet
+      - key: DB_USERNAME
+        fromDatabase:
+          name: gemnet_db
+          property: user
+      - key: DB_PASSWORD
+        fromDatabase:
+          name: gemnet_db
+          property: password
+      - key: MAIL_MAILER
+        value: log # Change to 'smtp' if you want to send real emails
+      - key: CACHE_DRIVER
+        value: file
+      - key: SESSION_DRIVER
+        value: file
+      - key: QUEUE_CONNECTION
+        value: sync
+      - key: DB_PORT
+        fromDatabase:
+          name: gemnet_db
+          property: port
+      - key: DB_DATABASE
+        fromDatabase:
+          name: gemnet_db
+          property: database
+      - key: DB_USERNAME
+        fromDatabase:
+          name: gemnet_db
+          property: user
+      - key: DB_PASSWORD
+        fromDatabase:
+          name: gemnet_db
+          property: password
+      - key: APP_KEY
+        generateValue: true
           property: host
       - key: DB_PORT
         fromDatabase:
