@@ -28,9 +28,6 @@ WORKDIR /app
 # Copy existing application directory
 COPY . .
 
-# Install Python dependencies
-COPY ml_service/requirements.txt ./ml_service/
-RUN pip3 install -r ml_service/requirements.txt
 
 # Install PHP dependencies
 RUN composer install --no-interaction --no-dev --prefer-dist
