@@ -1,0 +1,85 @@
+{
+    "end_device_ids": {
+        "device_id": "lht65n-01-temp-humidity-sensor",
+        "application_ids": {
+            "application_id": "bd-test-app2"
+        },
+        "dev_eui": "A84041C68189F496",
+        "join_eui": "A840410000000100",
+        "dev_addr": "260BD670"
+    },
+    "correlation_ids": [
+        "gs:uplink:01K7H7PNB7CH2TCFGHAVNF94F2"
+    ],
+    "received_at": "2025-10-14T11:29:17.879714810Z",
+    "uplink_message": {
+        "session_key_id": "AZmoT8OzeIcFPG5iE7vWbA==",
+        "f_port": 2,
+        "f_cnt": 2438,
+        "frm_payload": "zAwJ3wKYDgAAHXg=",
+        "decoded_payload": {
+            "Exti_pin_level": "No activity",
+            "Work_mode": "PIR Sensor",
+            "field1": 3.084,
+            "field2": 3,
+            "field3": 66.4,
+            "field4": 7544,
+            "field5": 25.27
+        },
+        "rx_metadata": [
+            {
+                "gateway_ids": {
+                    "gateway_id": "bdata-lg308n-gw1",
+                    "eui": "A84041FFFF286E34"
+                },
+                "time": "2025-10-14T11:29:17.505067Z",
+                "timestamp": 3768449211,
+                "rssi": -94,
+                "channel_rssi": -94,
+                "snr": 7.2,
+                "frequency_offset": "-465",
+                "location": {
+                    "latitude": 0.3069107306940695,
+                    "longitude": 32.553485794742954,
+                    "source": "SOURCE_REGISTRY"
+                },
+                "uplink_token": "Ch4KHAoQYmRhdGEtbGczMDhuLWd3MRIIqEBB//8objQQu/H3hA4aDAiN6LjHBhCeu9K/AiD4tM7I1q4V",
+                "channel_index": 5,
+                "received_at": "2025-10-14T11:29:17.573456537Z"
+            }
+        ],
+        "settings": {
+            "data_rate": {
+                "lora": {
+                    "bandwidth": 125000,
+                    "spreading_factor": 7,
+                    "coding_rate": "4/5"
+                }
+            },
+            "frequency": "867500000",
+            "timestamp": 3768449211,
+            "time": "2025-10-14T11:29:17.505067Z"
+        },
+        "received_at": "2025-10-14T11:29:17.671738721Z",
+        "consumed_airtime": "0.061696s",
+        "version_ids": {
+            "brand_id": "dragino",
+            "model_id": "lht65",
+            "hardware_version": "_unknown_hw_version_",
+            "firmware_version": "1.9.1",
+            "band_id": "EU_863_870"
+        },
+        "network_ids": {
+            "net_id": "000013",
+            "ns_id": "EC656E0000000181",
+            "tenant_id": "ttn",
+            "cluster_id": "eu1",
+            "cluster_address": "eu1.cloud.thethings.network"
+        },
+        "last_battery_percentage": {
+            "f_cnt": 2372,
+            "value": 100,
+            "received_at": "2025-10-14T05:59:23.433734367Z"
+        }
+    }
+}

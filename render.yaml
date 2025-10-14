@@ -1,0 +1,53 @@
+databases:
+  - name: gemnet_db
+    databaseName: gemnet
+    user: gemnet_user
+    region: singapore
+
+services:
+  - type: web
+    name: gemnet
+    env: php
+    region: singapore
+    buildCommand: composer install && php artisan migrate --force
+    startCommand: php artisan serve --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: APP_NAME
+        value: Gemnet
+      - key: APP_ENV
+        value: production
+      - key: APP_DEBUG
+        value: false
+      - key: APP_URL
+        fromService:
+          type: web
+          name: gemnet
+          property: host
+      - key: DB_CONNECTION
+        value: pgsql
+      - key: DB_HOST
+        fromDatabase:
+          name: gemnet_db
+          property: host
+      - key: DB_PORT
+        fromDatabase:
+          name: gemnet_db
+          property: port
+      - key: DB_DATABASE
+        fromDatabase:
+          name: gemnet_db
+          property: database
+      - key: DB_USERNAME
+        fromDatabase:
+          name: gemnet_db
+          property: user
+      - key: DB_PASSWORD
+        fromDatabase:
+          name: gemnet_db
+          property: password
+      - key: PYTHON_PATH
+        value: python3
+    disk:
+      name: gemnet-data
+      mountPath: /var/www/html/storage
+      sizeGB: 1
