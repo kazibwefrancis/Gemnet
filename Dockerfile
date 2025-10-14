@@ -29,6 +29,10 @@ WORKDIR /app
 # Copy existing application directory
 COPY . .
 
+
+# Copy .env.example to .env
+RUN cp .env.example .env
+
 # Install PHP dependencies
 RUN composer install --no-interaction --no-dev --prefer-dist
 
@@ -40,8 +44,6 @@ RUN a2enmod rewrite
 RUN chown -R www-data:www-data /app \
     && chmod -R 755 /app/storage
 
-# Generate application key
-RUN php artisan key:generate
 
 # Expose port
 EXPOSE $PORT
