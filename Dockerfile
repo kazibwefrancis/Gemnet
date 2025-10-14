@@ -50,5 +50,9 @@ RUN chown -R www-data:www-data /app \
 # Expose port
 EXPOSE $PORT
 
+
+# Set Apache DocumentRoot to /app/public
+RUN sed -i 's|/var/www/html|/app/public|g' /etc/apache2/sites-available/000-default.conf
+
 # Start Apache
 CMD ["apache2-foreground"]
