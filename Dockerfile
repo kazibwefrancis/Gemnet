@@ -33,28 +33,27 @@ COPY . .
 # Copy .env.example to .env
 RUN cp .env.example .env
 
-# Install PHP dependencies
-RUN composer install --no-interaction --no-dev --prefer-dist
-
 # Create storage directory structure
 RUN mkdir -p /app/storage/framework/{sessions,views,cache} \
-    && mkdir -p /app/storage/logs
+    && mkdir -p /app/storage/logs \
+    && mkdir -p /app/bootstrap/cache
 
 # Set Laravel initial setup
 RUN mkdir -p /app/public/storage \
     && mkdir -p /app/storage/app/public \
     && ln -sf /app/storage/app/public /app/public/storage
 
-# Set up Laravel cache and configuration
-RUN php artisan config:clear \
-    && php artisan cache:clear \
-    && php artisan view:clear
+# Install PHP dependencies
+RUN composer install --no-interaction --no-dev --prefer-dist
 
-# Generate key and optimize for production
-RUN php artisan key:generate --force \
-    && php artisan config:cache \
-    && php artisan route:cache \
-    && php artisan view:cache
+# Set directory permissions
+RUN chown -R www-data:www-data /app \
+    && chmod -R 775 /app/storage \
+    && chmod -R 775 /app/bootstrap/cache
+
+# Copy .env file and generate key
+COPY .env.example .env
+RUN php artisan key:generate --force
 
 # Copy Apache configuration
 COPY apache.conf /etc/apache2/sites-available/000-default.conf
@@ -92,6 +91,9 @@ ENV PORT=80
 
 # Create startup script
 RUN echo '#!/bin/bash\n\
+php artisan config:cache\n\
+php artisan route:cache\n\
+php artisan view:cache\n\
 php artisan migrate --force\n\
 sed -i "s/Listen 80/Listen ${PORT:-80}/g" /etc/apache2/ports.conf\n\
 sed -i "s/*:80/*:${PORT:-80}/g" /etc/apache2/sites-available/000-default.conf\n\

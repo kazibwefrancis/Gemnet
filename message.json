@@ -9,22 +9,22 @@
         "dev_addr": "260BD670"
     },
     "correlation_ids": [
-        "gs:uplink:01K7HF4MA18DN30FM98YMV1D58"
+        "gs:uplink:01K7HG97WJ2R5WM9K8DFEWHER5"
     ],
-    "received_at": "2025-10-14T13:39:15.598077799Z",
+    "received_at": "2025-10-14T13:59:15.298208286Z",
     "uplink_message": {
         "session_key_id": "AZmoT8OzeIcFPG5iE7vWbA==",
         "f_port": 2,
-        "f_cnt": 2455,
-        "frm_payload": "zAwJ1wKxDgAAHYM=",
+        "f_cnt": 2457,
+        "frm_payload": "zA0J2AKuDgAAHYM=",
         "decoded_payload": {
             "Exti_pin_level": "No activity",
             "Work_mode": "PIR Sensor",
-            "field1": 3.084,
+            "field1": 3.085,
             "field2": 3,
-            "field3": 68.9,
+            "field3": 68.6,
             "field4": 7555,
-            "field5": 25.19
+            "field5": 25.2
         },
         "rx_metadata": [
             {
@@ -32,20 +32,20 @@
                     "gateway_id": "bdata-lg308n-gw1",
                     "eui": "A84041FFFF286E34"
                 },
-                "time": "2025-10-14T13:39:15.251623Z",
-                "timestamp": 2976241269,
-                "rssi": -94,
-                "channel_rssi": -94,
-                "snr": 8,
-                "frequency_offset": "-456",
+                "time": "2025-10-14T13:59:14.902843Z",
+                "timestamp": 4175891542,
+                "rssi": -79,
+                "channel_rssi": -79,
+                "snr": 7.2,
+                "frequency_offset": "-460",
                 "location": {
                     "latitude": 0.3069107306940695,
                     "longitude": 32.553485794742954,
                     "source": "SOURCE_REGISTRY"
                 },
-                "uplink_token": "Ch4KHAoQYmRhdGEtbGczMDhuLWd3MRIIqEBB//8objQQ9ayXiwsaDAiDpbnHBhCb9L27ASCI8rauz5EX",
-                "channel_index": 3,
-                "received_at": "2025-10-14T13:39:15.393181723Z"
+                "uplink_token": "Ch4KHAoQYmRhdGEtbGczMDhuLWd3MRIIqEBB//8objQQ1picxw8aCwizrrnHBhCR6doqIPDfoLTEtBc=",
+                "channel_index": 1,
+                "received_at": "2025-10-14T13:59:15.089568401Z"
             }
         ],
         "settings": {
@@ -56,11 +56,11 @@
                     "coding_rate": "4/5"
                 }
             },
-            "frequency": "867100000",
-            "timestamp": 2976241269,
-            "time": "2025-10-14T13:39:15.251623Z"
+            "frequency": "868300000",
+            "timestamp": 4175891542,
+            "time": "2025-10-14T13:59:14.902843Z"
         },
-        "received_at": "2025-10-14T13:39:15.394279588Z",
+        "received_at": "2025-10-14T13:59:15.091151116Z",
         "consumed_airtime": "0.061696s",
         "version_ids": {
             "brand_id": "dragino",
