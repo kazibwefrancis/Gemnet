@@ -25,9 +25,9 @@ COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
 # Set working directory
 WORKDIR /app
 
+
 # Copy existing application directory
 COPY . .
-
 
 # Install PHP dependencies
 RUN composer install --no-interaction --no-dev --prefer-dist
