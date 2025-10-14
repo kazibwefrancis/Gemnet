@@ -36,15 +36,24 @@ RUN cp .env.example .env
 # Install PHP dependencies
 RUN composer install --no-interaction --no-dev --prefer-dist
 
+# Setup Laravel
+RUN php artisan storage:link \
+    && php artisan key:generate \
+    && php artisan config:cache \
+    && php artisan route:cache \
+    && php artisan view:cache \
+    && php artisan migrate --force
+
 # Copy Apache configuration
 COPY apache.conf /etc/apache2/sites-available/000-default.conf
 RUN a2enmod rewrite
 
 
-# Set permissions for public and storage folders
+# Set permissions for Laravel directories
 RUN chown -R www-data:www-data /app \
     && chmod -R 755 /app/public \
-    && chmod -R 755 /app/storage
+    && chmod -R 777 /app/storage \
+    && chmod -R 777 /app/bootstrap/cache
 
 
 # Expose port
