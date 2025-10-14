@@ -51,8 +51,23 @@ RUN chown -R www-data:www-data /app \
 EXPOSE $PORT
 
 
-# Set Apache DocumentRoot to /app/public
-RUN sed -i 's|/var/www/html|/app/public|g' /etc/apache2/sites-available/000-default.conf
+# Configure Apache
+ENV APACHE_DOCUMENT_ROOT /app/public
+RUN sed -ri -e 's!/var/www/html!${APACHE_DOCUMENT_ROOT}!g' /etc/apache2/sites-available/*.conf
+RUN sed -ri -e 's!/var/www/!${APACHE_DOCUMENT_ROOT}!g' /etc/apache2/apache2.conf /etc/apache2/conf-available/*.conf
 
-# Start Apache
-CMD ["apache2-foreground"]
+# Enable Apache modules
+RUN a2enmod rewrite headers
+
+# Create script to update apache port
+RUN echo '#!/bin/bash\n\
+sed -i "s/Listen 80/Listen ${PORT:-80}/g" /etc/apache2/ports.conf\n\
+sed -i "s/*:80/*:${PORT:-80}/g" /etc/apache2/sites-available/000-default.conf\n\
+apache2-foreground' > /usr/local/bin/start-apache
+RUN chmod +x /usr/local/bin/start-apache
+
+# Set environment variables
+ENV PORT=80
+
+# Start Apache with dynamic port
+CMD ["/usr/local/bin/start-apache"]
