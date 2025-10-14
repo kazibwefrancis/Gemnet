@@ -36,13 +36,25 @@ RUN cp .env.example .env
 # Install PHP dependencies
 RUN composer install --no-interaction --no-dev --prefer-dist
 
-# Setup Laravel
-RUN php artisan storage:link \
-    && php artisan key:generate \
+# Create storage directory structure
+RUN mkdir -p /app/storage/framework/{sessions,views,cache} \
+    && mkdir -p /app/storage/logs
+
+# Set Laravel initial setup
+RUN mkdir -p /app/public/storage \
+    && mkdir -p /app/storage/app/public \
+    && ln -sf /app/storage/app/public /app/public/storage
+
+# Set up Laravel cache and configuration
+RUN php artisan config:clear \
+    && php artisan cache:clear \
+    && php artisan view:clear
+
+# Generate key and optimize for production
+RUN php artisan key:generate --force \
     && php artisan config:cache \
     && php artisan route:cache \
-    && php artisan view:cache \
-    && php artisan migrate --force
+    && php artisan view:cache
 
 # Copy Apache configuration
 COPY apache.conf /etc/apache2/sites-available/000-default.conf
@@ -78,5 +90,13 @@ RUN chmod +x /usr/local/bin/start-apache
 # Set environment variables
 ENV PORT=80
 
+# Create startup script
+RUN echo '#!/bin/bash\n\
+php artisan migrate --force\n\
+sed -i "s/Listen 80/Listen ${PORT:-80}/g" /etc/apache2/ports.conf\n\
+sed -i "s/*:80/*:${PORT:-80}/g" /etc/apache2/sites-available/000-default.conf\n\
+apache2-foreground' > /usr/local/bin/startup.sh \
+    && chmod +x /usr/local/bin/startup.sh
+
 # Start Apache with dynamic port
-CMD ["/usr/local/bin/start-apache"]
+CMD ["/usr/local/bin/startup.sh"]
