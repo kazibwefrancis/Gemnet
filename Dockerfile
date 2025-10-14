@@ -40,8 +40,10 @@ RUN composer install --no-interaction --no-dev --prefer-dist
 COPY apache.conf /etc/apache2/sites-available/000-default.conf
 RUN a2enmod rewrite
 
-# Set permissions
+
+# Set permissions for public and storage folders
 RUN chown -R www-data:www-data /app \
+    && chmod -R 755 /app/public \
     && chmod -R 755 /app/storage
 
 
